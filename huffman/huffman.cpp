@@ -28,13 +28,7 @@ int encode(char *input_file, char *output_file) {
 		return -2;
 	}
 
-	unsigned int* T = (unsigned int*)calloc(256, sizeof(unsigned int));
-
-	if (!T) {
-		fclose(in);
-		fclose(out);
-		return -2;
-	}
+	unsigned int T[256] = { 0 };
 
 	unsigned char *list = (unsigned char*)calloc(sz, sizeof(unsigned char));
 
@@ -42,13 +36,38 @@ int encode(char *input_file, char *output_file) {
 
 		fclose(in);
 		fclose(out);
-		free(T);
 		return -2;
 	}
 
+	int ix = 0;
+	for (int i = 0; i < sz; i++) {
+		unsigned char c = 0;
+		if (fscanf(in, "%c", &c) == -1) {
+			fclose(in);
+			fclose(out);
+			free(list);
+			return -1;
+		}
+		if (!T[c]) {
+			list[ix] = c;
+			ix++;
+		}
+		T[c]++;
+	}
 
+	for (int i = 0; i < ix; i++) {
 
-	free(T);
+		unsigned char temp = list[i];
+		int j = i - 1;
+		while (j >= 0 && T[list[j]] > T[temp]) {
+			list[j + 1] = list[j];
+			j--;
+		}
+		list[j + 1] = temp;
+	}
+
+	printf("%s", list);
+
 	free(list);
 	return 0;
 }
