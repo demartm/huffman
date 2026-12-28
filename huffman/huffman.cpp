@@ -28,6 +28,7 @@ int encode(char *input_file, char *output_file) {
 		return -2;
 	}
 
+	return 0;
 }
 
 int decode() {
