@@ -28,6 +28,28 @@ int encode(char *input_file, char *output_file) {
 		return -2;
 	}
 
+	unsigned int* T = (unsigned int*)calloc(256, sizeof(unsigned int));
+
+	if (!T) {
+		fclose(in);
+		fclose(out);
+		return -2;
+	}
+
+	unsigned char *list = (unsigned char*)calloc(sz, sizeof(unsigned char));
+
+	if (!list) {
+
+		fclose(in);
+		fclose(out);
+		free(T);
+		return -2;
+	}
+
+
+
+	free(T);
+	free(list);
 	return 0;
 }
 
