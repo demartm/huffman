@@ -1,4 +1,5 @@
-﻿#include <stdio.h>
+﻿#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
 #include <stdlib.h>
 
 struct point {
@@ -213,7 +214,8 @@ int encode(char *input_file, char *output_file,unsigned int** T_, unsigned char*
 	*length = idx;//bits
 	*uniq = ix;//chars
 
-	free(list);
+	//free(list);
+	free(table);
 
 	fclose(in);
 	fclose(out);
