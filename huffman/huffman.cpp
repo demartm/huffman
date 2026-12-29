@@ -54,7 +54,7 @@ void buildTable(struct point* ptr, int ctr, int code, bool f, struct pair* table
 	}
 }
 
-int encode(char *input_file, char *output_file) {
+int encode(char *input_file, char *output_file, unsigned int* length, unsigned int* uniq) {
 	FILE* in = fopen(input_file, "rb");
 	if (!in) { return NULL; }
 
@@ -187,6 +187,8 @@ int encode(char *input_file, char *output_file) {
 		}
 	}
 
+	*length = idx;//bits
+	*uniq = ix;//chars
 
 	free(list);
 
@@ -201,6 +203,8 @@ int decode() {
 }
 
 int main() {
-	int code = encode((char *)"example.txt", (char*)"example.encoded");
-	printf("%d", code);
+	unsigned int uniq = 0;
+	unsigned int len = 0;
+	int code = encode((char*)"example.txt", (char*)"example.encoded", &len, &uniq);
+	printf("%d %d %d", code, uniq, len);
 }
