@@ -222,5 +222,17 @@ int main() {
 	printf("%d %d %d\n", code, uniq, len);
 	printf("%s\n", list);
 
+	FILE* cfg = fopen("config.cfg", "w");
+	if (!cfg) {
+		printf("unable to create config file");
+	}
+	else {
+		fprintf(cfg, "%d\n%d\n", uniq, len);
+		//fprintf(cfg, "%d\n", len);
+		for (int i = 0; i < uniq; i++) {
+			fprintf(cfg, "%d %d\n", (unsigned int)list[i], T[list[i]]);
+		}
+		fclose(cfg);
+	}
 
 }
