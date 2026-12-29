@@ -237,6 +237,31 @@ int decode(char* input, char* output, char* config) {
 		fclose(out);
 		return -1;
 	}
+
+
+	unsigned int T[256] = { 0 };
+	unsigned int uniq_len = 0;
+	unsigned int len = 0;
+	fscanf(cfg, "%d\n%d", &uniq_len, &len);
+
+	unsigned char* list = (unsigned char*)calloc(uniq_len, sizeof(unsigned char));
+	if (!list) { return -2; }
+
+	unsigned int c = 0;
+	unsigned int val = 0;
+
+	int ix = 0;
+	while (fscanf(cfg, "%d %d", &c, &val) != -1) {
+		T[c] = val;
+		list[ix] = c;
+		ix++;
+	}
+
+	struct point* tree = buildTree(list, T, ix);
+	if (!tree) {
+		return -2;
+	}
+	
 }
 
 int main() {
