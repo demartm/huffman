@@ -389,7 +389,7 @@ bool cmp_files(char* file1, char* file2) {
 
 int main(int argc, char* argv[]) {
 	if (argc != 5) {
-		printf("Usage: %s <input_ file> <output_file> <config_file> mode (0 = encode, 1 = decode)", argv[0]);
+		printf("\nUsage: %s <input_ file> <output_file> <config_file> mode (0 = encode, 1 = decode)\n", argv[0]);
 		return -1;
 	}
 
@@ -408,8 +408,6 @@ int main(int argc, char* argv[]) {
 
 	if (!mode) {
 		code = encode(input, output, &T, &list, &len, &uniq);
-		//printf("%d %d %d\n", code, uniq, len);
-		//printf("%s\n", list);
 
 		if (code) {
 			printf("\nencode error code = %d", code);
@@ -423,7 +421,6 @@ int main(int argc, char* argv[]) {
 		}
 		else {
 			fprintf(cfg, "%d\n%d\n", uniq, len);
-			//fprintf(cfg, "%d\n", len);
 			for (int i = 0; i < uniq; i++) {
 				fprintf(cfg, "%d %d\n", (unsigned int)list[i], T[list[i]]);
 			}
