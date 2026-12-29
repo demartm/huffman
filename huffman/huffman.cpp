@@ -54,7 +54,7 @@ void buildTable(struct point* ptr, int ctr, int code, bool f, struct pair* table
 	}
 }
 
-int encode(char *input_file, char *output_file, unsigned int* length, unsigned int* uniq) {
+int encode(char *input_file, char *output_file,unsigned int* T, unsigned char* list, unsigned int* length, unsigned int* uniq) {
 	FILE* in = fopen(input_file, "rb");
 	if (!in) { return NULL; }
 
@@ -71,12 +71,18 @@ int encode(char *input_file, char *output_file, unsigned int* length, unsigned i
 		return -2;
 	}
 
-	unsigned int T[256] = { 0 };
+	T = (unsigned int*)calloc(256, sizeof(unsigned int));
 
-	unsigned char *list = (unsigned char*)calloc(sz, sizeof(unsigned char));
+	if (!T) {
+		fclose(in);
+		fclose(out);
+		return -2;
+	}
+
+	list = (unsigned char*)calloc(sz, sizeof(unsigned char));
 
 	if (!list) {
-
+		free(T);
 		fclose(in);
 		fclose(out);
 		return -2;
@@ -205,6 +211,13 @@ int decode() {
 int main() {
 	unsigned int uniq = 0;
 	unsigned int len = 0;
+
+
+	unsigned int* T = NULL;
+	unsigned char* list = NULL;
+
 	int code = encode((char*)"example.txt", (char*)"example.encoded", &len, &uniq);
 	printf("%d %d %d", code, uniq, len);
+
+
 }
