@@ -155,10 +155,20 @@ int encode(char *input_file, char *output_file) {
 		size--;
 	}
 
-
+	struct pair* table = (struct pair*)calloc(256, sizeof(struct pair));
+	if (!table) {
+		free(T);
+		free(list);
+		deleteTree(arr[0]);
+		return NULL;
+	}
+	int len = 0;
+	buildTable(arr[0], 0, 0, 0, table, &len);
 
 	deleteTree(arr[0]);
 	free(arr);
+
+
 	free(list);
 
 	fclose(in);
