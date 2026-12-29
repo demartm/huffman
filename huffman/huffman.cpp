@@ -242,7 +242,7 @@ int decode(char* input, char* output, char* config) {
 	unsigned int T[256] = { 0 };
 	unsigned int uniq_len = 0;
 	unsigned int len = 0;
-	fscanf(cfg, "%d\n%d", &uniq_len, &len);
+	fscanf(cfg, "%d\n%d", &uniq_len, &len);//chars // bits
 
 	unsigned char* list = (unsigned char*)calloc(uniq_len, sizeof(unsigned char));
 	if (!list) { return -2; }
@@ -261,7 +261,35 @@ int decode(char* input, char* output, char* config) {
 	if (!tree) {
 		return -2;
 	}
-	
+
+	struct point* curr = tree;
+
+	unsigned char enc = 0;
+	for (int i = 0; i < len; i++) {
+		if (!(i % 8)) {
+			fscanf(in, "%c", &enc);
+		}
+
+		if (enc >> (i % 8) & 1u) {
+			curr = curr->one;
+		}
+		else {
+			curr = curr->zero;
+		}
+		if (curr->leaf) {
+			fprintf(out, "%c", curr->val);
+			curr = tree;
+		}
+	}
+
+	fclose(in);
+	fclose(out);
+	fclose(cfg);
+
+
+	deleteTree(tree);
+	free(list);
+	return 0;
 }
 
 int main() {
@@ -289,4 +317,11 @@ int main() {
 		fclose(cfg);
 	}
 
+
+	code = decode((char*)"example.encoded", (char*)"example.decoded.txt", (char*)"config.cfg");
+
+	printf("%d\n", code);
+
+	free(T);
+	free(list);
 }
