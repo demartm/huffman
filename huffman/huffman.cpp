@@ -387,52 +387,65 @@ bool cmp_files(char* file1, char* file2) {
 	return true;
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+	if (argc != 5) {
+		printf("Usage: %s <input_ file> <output_file> <config_file> mode (0 = encode, 1 = decode)", argv[0]);
+		return -1;
+	}
+
+	char* input = argv[1];
+	char* output = argv[2];
+	char* conf = argv[3];
+	bool mode = bool(argv[4][0] - '0');
+
 	unsigned int uniq = 0;
 	unsigned int len = 0;
 
 
 	unsigned int* T = NULL;
 	unsigned char* list = NULL;
+	int code = 0;
 
-	int code = encode((char*)"example.txt", (char*)"example.encoded", &T, &list, &len, &uniq);
-	//printf("%d %d %d\n", code, uniq, len);
-	//printf("%s\n", list);
+	if (!mode) {
+		code = encode(input, output, &T, &list, &len, &uniq);
+		//printf("%d %d %d\n", code, uniq, len);
+		//printf("%s\n", list);
 
-	if (code) {
-		printf("\nencode error code = %d", code);
-		return code;
-	}
-	printf("unique symbols in file = %d\nlength in bits = %d\n", uniq, len);
-
-	FILE* cfg = fopen("config.cfg", "w");
-	if (!cfg) {
-		printf("unable to create config file");
-	}
-	else {
-		fprintf(cfg, "%d\n%d\n", uniq, len);
-		//fprintf(cfg, "%d\n", len);
-		for (int i = 0; i < uniq; i++) {
-			fprintf(cfg, "%d %d\n", (unsigned int)list[i], T[list[i]]);
+		if (code) {
+			printf("\nencode error code = %d", code);
+			return code;
 		}
-		fclose(cfg);
-	}
+		printf("unique symbols in file = %d\nlength in bits = %d\n", uniq, len);
 
+		FILE* cfg = fopen(conf, "w");
+		if (!cfg) {
+			printf("unable to create config file");
+		}
+		else {
+			fprintf(cfg, "%d\n%d\n", uniq, len);
+			//fprintf(cfg, "%d\n", len);
+			for (int i = 0; i < uniq; i++) {
+				fprintf(cfg, "%d %d\n", (unsigned int)list[i], T[list[i]]);
+			}
+			fclose(cfg);
+		}
 
-	code = decode((char*)"example.encoded", (char*)"example.decoded.txt", (char*)"config.cfg");
-
-	if (code) {
-		printf("\ndecode err code = %d", code);
-	}
-	//printf("%d\n", code);
-
-	free(T);
-	free(list);
-
-	if (cmp_files((char*)"example.txt", (char*)"example.decoded.txt")) {
-		printf("\noriginal file equal with decoded");
 	}
 	else {
-		printf("\nNOT equal");
+		code = decode(input, output, conf);
+
+		if (code) {
+			printf("\ndecode err code = %d", code);
+		}
+		//printf("%d\n", code);
+
+		free(T);
+		free(list);
 	}
+	//if (cmp_files((char*)"example.txt", (char*)"example.decoded.txt")) {
+	//	printf("\noriginal file equal with decoded");
+	//}
+	//else {
+	//	printf("\nNOT equal");
+	//}
 }
