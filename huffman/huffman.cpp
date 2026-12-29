@@ -29,6 +29,31 @@ void deleteTree(struct point* tree) {
 	free(tree);
 }
 
+void buildTable(struct point* ptr, int ctr, int code, bool f, struct pair* table, int* len) {
+	if (ptr) {
+		code <<= 1;
+		if (f) {
+			code = code | 1;
+		}
+
+		if (!ptr->leaf) {
+
+			if (ptr->zero) {
+				buildTable(ptr->zero, ctr + 1, code, 0, table, len);
+			}
+
+			if (ptr->one) {
+				buildTable(ptr->one, ctr + 1, code, 1, table, len);
+			}
+		}
+		else {
+			table[ptr->val].code = code;
+			table[ptr->val].len = ctr;
+			*len += ctr * ptr->T;
+		}
+	}
+}
+
 int encode(char *input_file, char *output_file) {
 	FILE* in = fopen(input_file, "rb");
 	if (!in) { return NULL; }
@@ -129,6 +154,8 @@ int encode(char *input_file, char *output_file) {
 
 		size--;
 	}
+
+
 
 	deleteTree(arr[0]);
 	free(arr);
