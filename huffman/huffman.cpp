@@ -230,6 +230,10 @@ int encode(char *input_file, char *output_file,unsigned int** T_, unsigned char*
 		}
 	}
 
+	if ((idx % 8)) {
+		fprintf(out, "%c", enc);
+	}
+
 	*length = idx;//bits
 	*uniq = ix;//chars
 
@@ -341,6 +345,48 @@ int decode(char* input, char* output, char* config) {
 	return 0;
 }
 
+bool cmp_files(char* file1, char* file2) {
+	if (!file1 || !file2) {
+		return false;
+	}
+
+	FILE* f1 = fopen(file1, "rb");
+	if (!f1) { return false; }
+
+	FILE* f2 = fopen(file2, "rb");
+	if (!f2) {
+		fclose(f1);
+		return false;
+	}
+
+	fseek(f1, 0, SEEK_END);
+	unsigned int size1 = ftell(f1);
+	fseek(f1, 0, SEEK_SET);
+
+
+	fseek(f2, 0, SEEK_END);
+	unsigned int size2 = ftell(f2);
+	fseek(f2, 0, SEEK_SET);
+
+	if (size1 != size2) {
+		fclose(f1);
+		fclose(f2);
+		return false;
+	}
+
+	unsigned char tmp1 = 0;
+	unsigned char tmp2 = 0;
+
+	while (fscanf(f1, "%c", &tmp1) != -1 && fscanf(f2, "%c", &tmp2) != -1) {
+		if (tmp1 != tmp2) { return false; }
+	}
+
+
+	fclose(f1);
+	fclose(f2);
+	return true;
+}
+
 int main() {
 	unsigned int uniq = 0;
 	unsigned int len = 0;
@@ -357,6 +403,7 @@ int main() {
 		printf("\nencode error code = %d", code);
 		return code;
 	}
+	printf("unique symbols in file = %d\nlength in bits = %d\n", uniq, len);
 
 	FILE* cfg = fopen("config.cfg", "w");
 	if (!cfg) {
@@ -381,4 +428,11 @@ int main() {
 
 	free(T);
 	free(list);
+
+	if (cmp_files((char*)"example.txt", (char*)"example.decoded.txt")) {
+		printf("\noriginal file equal with decoded");
+	}
+	else {
+		printf("\nNOT equal");
+	}
 }
