@@ -32,12 +32,20 @@ void deleteTree(struct point* tree) {
 
 struct point* buildTree(unsigned char* list, unsigned int* T, int ix) {
 
+	if (!list || !T || ix == 0) { return NULL; }
+
 	struct point** arr = (struct point**)calloc(sizeof(struct point*), ix);
 	if (!arr) { return NULL; }
 
 	for (int i = 0; i < ix; i++) {
 		arr[i] = (struct point*)calloc(sizeof(struct point), 1);
-		if (!arr[i]) { exit(0); }//TODO
+		if (!arr[i]) {
+			for (int j = 0; j < i; j++) {
+				free(arr[j]);
+			}
+			free(arr);
+			return NULL;
+		}
 
 		arr[i]->leaf = true;
 		arr[i]->val = list[i];
@@ -64,7 +72,13 @@ struct point* buildTree(unsigned char* list, unsigned int* T, int ix) {
 		}
 
 		struct point* tmp = (struct point*)calloc(sizeof(struct point), 1);
-		if (!tmp) { return NULL; }
+		if (!tmp) {
+			for (int j = 0; j < ix; j++) {
+				free(arr[j]);
+			}
+			free(arr);
+			return NULL;
+		}
 		tmp->leaf = false;
 		tmp->zero = arr[m1];
 		tmp->one = arr[m2];
@@ -83,6 +97,7 @@ struct point* buildTree(unsigned char* list, unsigned int* T, int ix) {
 }
 
 void buildTable(struct point* ptr, int ctr, int code, bool f, struct pair* table, int* len) {
+	if (!table || !len) { return; }
 	if (ptr) {
 		code <<= 1;
 		if (f) {
@@ -108,6 +123,10 @@ void buildTable(struct point* ptr, int ctr, int code, bool f, struct pair* table
 }
 
 int encode(char *input_file, char *output_file,unsigned int** T_, unsigned char** list_, unsigned int* length, unsigned int* uniq) {
+	if (!input_file || !output_file || !T_ || !list_ || !length || !uniq) {
+		return -4;
+	}
+	
 	FILE* in = fopen(input_file, "rb");
 	if (!in) { return NULL; }
 
@@ -224,6 +243,9 @@ int encode(char *input_file, char *output_file,unsigned int** T_, unsigned char*
 }
 
 int decode(char* input, char* output, char* config) {
+	if (!input || !output || !config) {
+		return -5;
+	}
 	FILE* in = fopen(input, "rb");
 	if (!in) {
 		return -1;
@@ -244,10 +266,21 @@ int decode(char* input, char* output, char* config) {
 	unsigned int T[256] = { 0 };
 	unsigned int uniq_len = 0;
 	unsigned int len = 0;
-	fscanf(cfg, "%d\n%d", &uniq_len, &len);//chars // bits
+	if (fscanf(cfg, "%d\n%d", &uniq_len, &len) != 2) {//chars // bits
+		fclose(in);
+		fclose(out);
+		fclose(cfg);
 
+		return -3;
+	}
 	unsigned char* list = (unsigned char*)calloc(uniq_len, sizeof(unsigned char));
-	if (!list) { return -2; }
+	if (!list) {
+		fclose(in);
+		fclose(out);
+		fclose(cfg);
+
+		return -2;
+	}
 
 	unsigned int c = 0;
 	unsigned int val = 0;
@@ -261,6 +294,11 @@ int decode(char* input, char* output, char* config) {
 
 	struct point* tree = buildTree(list, T, ix);
 	if (!tree) {
+		fclose(in);
+		fclose(out);
+		fclose(cfg);
+
+		free(list);
 		return -2;
 	}
 
@@ -269,7 +307,16 @@ int decode(char* input, char* output, char* config) {
 	unsigned char enc = 0;
 	for (int i = 0; i < len; i++) {
 		if (!(i % 8)) {
-			fscanf(in, "%c", &enc);
+			if (fscanf(in, "%c", &enc) == -1) {
+
+				fclose(in);
+				fclose(out);
+				fclose(cfg);
+
+				free(list);
+				deleteTree(tree);
+				return -3;
+			}
 		}
 
 		if (enc >> (i % 8) & 1u) {
@@ -303,8 +350,13 @@ int main() {
 	unsigned char* list = NULL;
 
 	int code = encode((char*)"example.txt", (char*)"example.encoded", &T, &list, &len, &uniq);
-	printf("%d %d %d\n", code, uniq, len);
-	printf("%s\n", list);
+	//printf("%d %d %d\n", code, uniq, len);
+	//printf("%s\n", list);
+
+	if (code) {
+		printf("\nencode error code = %d", code);
+		return code;
+	}
 
 	FILE* cfg = fopen("config.cfg", "w");
 	if (!cfg) {
@@ -322,7 +374,10 @@ int main() {
 
 	code = decode((char*)"example.encoded", (char*)"example.decoded.txt", (char*)"config.cfg");
 
-	printf("%d\n", code);
+	if (code) {
+		printf("\ndecode err code = %d", code);
+	}
+	//printf("%d\n", code);
 
 	free(T);
 	free(list);
