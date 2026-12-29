@@ -54,7 +54,7 @@ void buildTable(struct point* ptr, int ctr, int code, bool f, struct pair* table
 	}
 }
 
-int encode(char *input_file, char *output_file,unsigned int* T, unsigned char* list, unsigned int* length, unsigned int* uniq) {
+int encode(char *input_file, char *output_file,unsigned int** T_, unsigned char** list_, unsigned int* length, unsigned int* uniq) {
 	FILE* in = fopen(input_file, "rb");
 	if (!in) { return NULL; }
 
@@ -71,7 +71,8 @@ int encode(char *input_file, char *output_file,unsigned int* T, unsigned char* l
 		return -2;
 	}
 
-	T = (unsigned int*)calloc(256, sizeof(unsigned int));
+	*T_ = (unsigned int*)calloc(256, sizeof(unsigned int));
+	unsigned int* T = *T_;
 
 	if (!T) {
 		fclose(in);
@@ -79,7 +80,8 @@ int encode(char *input_file, char *output_file,unsigned int* T, unsigned char* l
 		return -2;
 	}
 
-	list = (unsigned char*)calloc(sz, sizeof(unsigned char));
+	*list_ = (unsigned char*)calloc(sz, sizeof(unsigned char));
+	unsigned char* list = *list_;
 
 	if (!list) {
 		free(T);
@@ -216,8 +218,9 @@ int main() {
 	unsigned int* T = NULL;
 	unsigned char* list = NULL;
 
-	int code = encode((char*)"example.txt", (char*)"example.encoded", &len, &uniq);
-	printf("%d %d %d", code, uniq, len);
+	int code = encode((char*)"example.txt", (char*)"example.encoded", &T, &list, &len, &uniq);
+	printf("%d %d %d\n", code, uniq, len);
+	printf("%s\n", list);
 
 
 }
