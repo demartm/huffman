@@ -12,6 +12,12 @@ struct point {
 
 };
 
+struct pair {
+	unsigned int len;
+	unsigned int code;
+};
+
+
 void deleteTree(struct point* tree) {
 	if (!tree) {
 		return;
@@ -127,6 +133,10 @@ int encode(char *input_file, char *output_file) {
 	deleteTree(arr[0]);
 	free(arr);
 	free(list);
+
+	fclose(in);
+	fclose(out);
+
 	return 0;
 }
 
