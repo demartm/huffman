@@ -11,6 +11,18 @@ struct point {
 	int T;
 
 };
+
+void deleteTree(struct point* tree) {
+	if (!tree) {
+		return;
+	}
+
+	deleteTree(tree->one);
+	deleteTree(tree->zero);
+
+	free(tree);
+}
+
 int encode(char *input_file, char *output_file) {
 	FILE* in = fopen(input_file, "rb");
 	if (!in) { return NULL; }
@@ -66,8 +78,54 @@ int encode(char *input_file, char *output_file) {
 		list[j + 1] = temp;
 	}
 
-	printf("%s", list);
+	//printf("%s", list);
 
+	struct point** arr = (struct point**)calloc(sizeof(struct point*), ix);
+	if (!arr) { return NULL; }
+
+	for (int i = 0; i < ix; i++) {
+		arr[i] = (struct point*)calloc(sizeof(struct point), 1);
+		if (!arr[i]) { exit(0); }//TODO
+
+		arr[i]->leaf = true;
+		arr[i]->val = list[i];
+		arr[i]->T = T[list[i]];
+	}
+
+	int size = ix;
+
+	for (int i = 0; i < ix - 1; i++) {
+
+		int m1 = 0;
+		int m2 = 1;
+
+		for (int j = 2; j < size; j++) {
+			if (arr[m1]->T > arr[j]->T) {
+				m2 = m1;
+				m1 = j;
+			}
+			else {
+				if (arr[m2]->T > arr[j]->T) {
+					m2 = j;
+				}
+			}
+		}
+
+		struct point* tmp = (struct point*)calloc(sizeof(struct point), 1);
+		if (!tmp) { return NULL; }
+		tmp->leaf = false;
+		tmp->zero = arr[m1];
+		tmp->one = arr[m2];
+		tmp->T = arr[m1]->T + arr[m2]->T;
+
+		arr[m1] = tmp;
+		arr[m2] = arr[size - 1];
+
+		size--;
+	}
+
+	deleteTree(arr[0]);
+	free(arr);
 	free(list);
 	return 0;
 }
