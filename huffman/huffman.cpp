@@ -29,6 +29,58 @@ void deleteTree(struct point* tree) {
 	free(tree);
 }
 
+struct point* buildTree(unsigned char* list, unsigned int* T, int ix) {
+
+	struct point** arr = (struct point**)calloc(sizeof(struct point*), ix);
+	if (!arr) { return NULL; }
+
+	for (int i = 0; i < ix; i++) {
+		arr[i] = (struct point*)calloc(sizeof(struct point), 1);
+		if (!arr[i]) { exit(0); }//TODO
+
+		arr[i]->leaf = true;
+		arr[i]->val = list[i];
+		arr[i]->T = T[list[i]];
+	}
+
+	int size = ix;
+
+	for (int i = 0; i < ix - 1; i++) {
+
+		int m1 = 0;
+		int m2 = 1;
+
+		for (int j = 2; j < size; j++) {
+			if (arr[m1]->T > arr[j]->T) {
+				m2 = m1;
+				m1 = j;
+			}
+			else {
+				if (arr[m2]->T > arr[j]->T) {
+					m2 = j;
+				}
+			}
+		}
+
+		struct point* tmp = (struct point*)calloc(sizeof(struct point), 1);
+		if (!tmp) { return NULL; }
+		tmp->leaf = false;
+		tmp->zero = arr[m1];
+		tmp->one = arr[m2];
+		tmp->T = arr[m1]->T + arr[m2]->T;
+
+		arr[m1] = tmp;
+		arr[m2] = arr[size - 1];
+
+		size--;
+
+	}
+
+	struct point* arr0 = arr[0];
+	free(arr);
+	return arr0;
+}
+
 void buildTable(struct point* ptr, int ctr, int code, bool f, struct pair* table, int* len) {
 	if (ptr) {
 		code <<= 1;
@@ -119,61 +171,24 @@ int encode(char *input_file, char *output_file,unsigned int** T_, unsigned char*
 
 	//printf("%s", list);
 
-	struct point** arr = (struct point**)calloc(sizeof(struct point*), ix);
-	if (!arr) { return NULL; }
+	struct point* tree = buildTree(list, T, ix);
 
-	for (int i = 0; i < ix; i++) {
-		arr[i] = (struct point*)calloc(sizeof(struct point), 1);
-		if (!arr[i]) { exit(0); }//TODO
-
-		arr[i]->leaf = true;
-		arr[i]->val = list[i];
-		arr[i]->T = T[list[i]];
-	}
-
-	int size = ix;
-
-	for (int i = 0; i < ix - 1; i++) {
-
-		int m1 = 0;
-		int m2 = 1;
-
-		for (int j = 2; j < size; j++) {
-			if (arr[m1]->T > arr[j]->T) {
-				m2 = m1;
-				m1 = j;
-			}
-			else {
-				if (arr[m2]->T > arr[j]->T) {
-					m2 = j;
-				}
-			}
-		}
-
-		struct point* tmp = (struct point*)calloc(sizeof(struct point), 1);
-		if (!tmp) { return NULL; }
-		tmp->leaf = false;
-		tmp->zero = arr[m1];
-		tmp->one = arr[m2];
-		tmp->T = arr[m1]->T + arr[m2]->T;
-
-		arr[m1] = tmp;
-		arr[m2] = arr[size - 1];
-
-		size--;
+	if (!tree) {
+		free(T);
+		free(list);
+		return -3;
 	}
 
 	struct pair* table = (struct pair*)calloc(256, sizeof(struct pair));
 	if (!table) {
 		free(list);
-		deleteTree(arr[0]);
-		return NULL;
+		deleteTree(tree);
+		return -3;
 	}
 	int len = 0;
-	buildTable(arr[0], 0, 0, 0, table, &len);
+	buildTable(tree, 0, 0, 0, table, &len);
 
-	deleteTree(arr[0]);
-	free(arr);
+	deleteTree(tree);
 
 	unsigned char enc = 0;
 
@@ -206,8 +221,22 @@ int encode(char *input_file, char *output_file,unsigned int** T_, unsigned char*
 	return 0;
 }
 
-int decode() {
-
+int decode(char* input, char* output, char* config) {
+	FILE* in = fopen(input, "rb");
+	if (!in) {
+		return -1;
+	}
+	FILE* out = fopen(output, "wb");
+	if (!out) {
+		fclose(in);
+		return -1;
+	}
+	FILE* cfg = fopen(config, "r");
+	if (!cfg) {
+		fclose(in);
+		fclose(out);
+		return -1;
+	}
 }
 
 int main() {
