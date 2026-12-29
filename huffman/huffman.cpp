@@ -157,7 +157,6 @@ int encode(char *input_file, char *output_file) {
 
 	struct pair* table = (struct pair*)calloc(256, sizeof(struct pair));
 	if (!table) {
-		free(T);
 		free(list);
 		deleteTree(arr[0]);
 		return NULL;
@@ -167,6 +166,26 @@ int encode(char *input_file, char *output_file) {
 
 	deleteTree(arr[0]);
 	free(arr);
+
+	unsigned char enc = 0;
+
+	int idx = 0;
+	fseek(in, 0, SEEK_SET);
+	for (int i = 0; i < sz; i++) {
+		unsigned char c = 0;
+		if (fscanf(in, "%c", &c) == -1) {
+			return -4;
+		}
+		for (int j = table[c].len - 1; j >= 0; j--) {
+			enc |= (table[c].code >> j & 1u) << (idx % 8);
+			//putchar(table[c].code >> j & 1u ? '1' : '0');
+			idx++;
+			if (!(idx % 8)) {
+				fprintf(out, "%c", enc);
+				enc = 0;
+			}
+		}
+	}
 
 
 	free(list);
